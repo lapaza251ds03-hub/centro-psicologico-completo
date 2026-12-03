@@ -11,15 +11,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
+
 class CitaController extends Controller
 {
     public function index(Request $request): View
     {
+        /** @var \App\Models\User $usuario */
         $usuario = Auth::user();
         $fecha = $request->input('fecha');
-
+        
         $citas = Cita::with(['paciente', 'psicologo', 'evaluacionClinica'])
-            ->when($usuario->esPsicologo() && $usuario->psicologo, function ($q) use ($usuario) {
+            ->when($usuario && $usuario->esPsicologo() && $usuario->psicologo, function ($q) use ($usuario) {
                 $q->where('psicologo_id', $usuario->psicologo->id);
             })
             ->when($fecha, fn ($q) => $q->whereDate('fecha_hora', $fecha))
@@ -83,12 +85,11 @@ class CitaController extends Controller
             return back()->withErrors(['fecha_hora' => 'RN07: El paciente ya tiene otra cita programada en ese horario.'])->withInput();
         }
 
-        Cita::create([
-            ...$datos,
+        Cita::create(array_merge($datos, [
             'fecha_hora' => $inicio,
             'fecha_hora_fin' => $fin,
             'estado' => 'pendiente',
-        ]);
+        ]));
 
         return back()->with('exito', 'Cita agendada correctamente en bloque de 60 minutos.');
     }

@@ -47,15 +47,16 @@
             <div class="alert-ok">{{ session('exito') }}</div>
         @endif
 
-        @if($errors->any())
-            <div class="alert-err">
-                <ul style="margin:0;">
-                    @foreach($errors->all() as $error)
+        @if ($errors->any() && !request()->routeIs('login'))
+            <article role="alert">
+                <ul>
+                    @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
-            </div>
+            </article>
         @endif
+
 
         @yield('contenido')
     </main>

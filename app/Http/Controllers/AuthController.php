@@ -19,14 +19,20 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credenciales = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            'email'    => ['required', 'email'],
+            'password' => ['required'],
+        ], [
+            'email.required'    => 'Escribe tu correo electrónico.',
+            'email.email'       => 'El correo no tiene un formato válido.',
+            'password.required' => 'Escribe tu contraseña.',
         ]);
-
-        if (! Auth::attempt($credenciales, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'Credenciales incorrectas.'])->onlyInput('email');
+ 
+        if (! Auth::attempt($credenciales, $request->boolean('recordar'))) {
+            return back()
+                ->withErrors(['email' => 'Correo o contraseña incorrectos.'])
+                ->onlyInput('email');
         }
-
+        /** @var \App\Models\User $usuario */
         $usuario = Auth::user();
 
         if ($usuario->estado !== 'activo') {
