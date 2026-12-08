@@ -58,16 +58,17 @@ class PacienteController extends Controller
 
     private function validarPaciente(Request $request, ?int $pacienteId = null): array
     {
-        $esMenor = false;
+                $esMenor = false;
         if ($request->filled('fecha_nacimiento')) {
             $esMenor = Carbon::parse($request->input('fecha_nacimiento'))->age < 18;
         }
 
         // RN03: Menores de 18 años exigen apoderado y consentimiento informado
         $reglasApoderado = $esMenor ? ['required'] : ['nullable'];
+        $reglaDniUnico = $pacienteId ? 'unique:pacientes,dni,' . $pacienteId : 'unique:pacientes,dni';
 
         $datos = $request->validate([
-            'dni' => ['required', 'digits:8', 'unique:pacientes,dni,' . $pacienteId],
+            'dni' => ['required', 'digits:8', $reglaDniUnico],
             'nombres' => ['required', 'string', 'max:80'],
             'apellidos' => ['required', 'string', 'max:80'],
             'fecha_nacimiento' => ['required', 'date', 'before_or_equal:today'],
